@@ -228,6 +228,7 @@ async function saveInstructorAttendance(btn) {
     try {
         const res = await SF.http.post(`/asistencia/instructores/${sessionId}`, payload);
         row.querySelector('.att-actual').textContent = res.actual_instructor || '—';
+        row.classList.add('att-saved'); // marca visual: asistencia registrada
 
         if (res.warnings && res.warnings.length) {
             res.warnings.forEach((w) => SF.toast(w, 'error'));

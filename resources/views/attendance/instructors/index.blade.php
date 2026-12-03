@@ -55,7 +55,7 @@
                             $att = $session->instructorAttendance;
                             $blk = \App\Models\Blackout::covers($session, $blackouts);
                         @endphp
-                        <tr data-session="{{ $session->id }}" class="{{ $blk ? 'opacity-50' : '' }}">
+                        <tr data-session="{{ $session->id }}" class="{{ $blk ? 'opacity-50' : '' }} {{ $att ? 'att-saved' : '' }}">
                             <td class="ps-3 mono">{{ $session->starts_at->format('H:i') }}</td>
                             <td class="small">
                                 {{ $session->program?->name }}

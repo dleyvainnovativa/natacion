@@ -37,8 +37,25 @@ class PayrollReport
         $sessions = ClassSession::query()
             ->where('status', 'held')
             ->whereBetween('starts_at', [$from, $to])
-            ->get(['id', 'scheduled_instructor_id', 'actual_instructor_id', 'instructor_id_2',
+            ->get(['id', 'program_id', 'scheduled_instructor_id', 'actual_instructor_id', 'instructor_id_2',
                 'evaluations_count', 'starts_at', 'duration_min']);
+
+        // Para el desglose "qué horarios estás cobrando".
+        $programNames = \App\Models\Program::pluck('name', 'id');
+        $weekdayShort = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 => 'Sáb', 7 => 'Dom'];
+        $detail = []; // instructorId => [ key => ['label'=>, 'count'=>, 'sort'=>] ]
+        $addDetail = function (&$detail, $iid, $s) use ($programNames, $weekdayShort) {
+            $wd   = $s->starts_at->isoWeekday();
+            $time = $s->starts_at->format('H:i');
+            $prog = $programNames[$s->program_id] ?? 'Clase';
+            $key  = $wd . '|' . $time . '|' . $s->program_id;
+            $detail[$iid][$key] ??= [
+                'label' => $weekdayShort[$wd] . ' ' . $time . ' · ' . $prog,
+                'count' => 0,
+                'sort'  => $wd * 10000 + (int) str_replace(':', '', $time),
+            ];
+            $detail[$iid][$key]['count']++;
+        };
 
         // Cierres (festivos / mantenimiento) del periodo: las sesiones que caen en
         // un cierre NO cuentan para el pago.
@@ -62,17 +79,19 @@ class PayrollReport
                 if ($s->scheduled_instructor_id !== $s->actual_instructor_id) {
                     $tally[$primary]['substituted']++;
                 }
+                $addDetail($detail, $primary, $s);
             }
             if ($co = $s->instructor_id_2) {
                 $tally[$co] ??= ['taught' => 0, 'substituted' => 0, 'as_co' => 0, 'evals' => 0];
                 $tally[$co]['taught']++;
                 $tally[$co]['as_co']++;
+                $addDetail($detail, $co, $s);
             }
         }
 
         $instructors = Instructor::whereIn('id', array_keys($tally))->get()->keyBy('id');
 
-        return collect($tally)->map(function (array $t, $instructorId) use ($instructors) {
+        return collect($tally)->map(function (array $t, $instructorId) use ($instructors, $detail) {
             $instructor = $instructors->get($instructorId);
             if (! $instructor) {
                 return null;
@@ -95,6 +114,7 @@ class PayrollReport
                 'evaluation_price'=> $evalRate,
                 'evaluation_pay'  => $evalPay,
                 'total'           => $t['taught'] * $rate + $evalPay,
+                'breakdown'       => collect($detail[$instructorId] ?? [])->sortBy('sort')->values()->all(),
             ];
         })
         ->filter()

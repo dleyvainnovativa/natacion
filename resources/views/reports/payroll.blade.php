@@ -51,7 +51,16 @@
                 <tbody>
                     @forelse ($rows as $r)
                         <tr>
-                            <td class="ps-3">{{ $r['instructor']->name }}</td>
+                            <td class="ps-3">
+                                @if (! empty($r['breakdown']))
+                                    <button type="button" class="btn btn-sm btn-link p-0 me-1 text-muted"
+                                            data-bs-toggle="collapse" data-bs-target="#pr-{{ $r['instructor']->id }}"
+                                            title="Ver qué clases se están cobrando">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                @endif
+                                {{ $r['instructor']->name }}
+                            </td>
                             <td class="text-end mono">{{ $r['classes_taught'] }}</td>
                             <td class="text-end mono">
                                 {{ $r['substituted_in'] ?: '—' }}
@@ -64,6 +73,18 @@
                             <td class="text-end mono">{{ ($r['evaluation_pay'] ?? 0) ? '$' . number_format($r['evaluation_pay'], 2) : '—' }}</td>
                             <td class="text-end pe-3 mono fw-600">${{ number_format($r['total'], 2) }}</td>
                         </tr>
+                        @if (! empty($r['breakdown']))
+                            <tr class="collapse" id="pr-{{ $r['instructor']->id }}">
+                                <td colspan="8" class="ps-4 pe-3 py-2" style="background:var(--surface-2)">
+                                    <div class="small text-muted mb-1">Clases que se le están cobrando:</div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach ($r['breakdown'] as $b)
+                                            <span class="badge-blackout">{{ $b['label'] }} · <strong>{{ $b['count'] }}</strong></span>
+                                        @endforeach
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
                     @empty
                         <tr><td colspan="8" class="text-center text-muted py-5">
                             No hay clases impartidas en este periodo.

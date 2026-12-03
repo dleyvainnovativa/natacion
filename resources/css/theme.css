@@ -1378,3 +1378,19 @@ body.mp-dragging .dc-event { cursor: copy; }
 /* Cabecera de día festivo en la vista de semana (misma idea que el día) */
 .cal-dayhead.is-dayoff { background: repeating-linear-gradient(135deg, transparent, transparent 6px, rgba(192,57,43,.10) 6px, rgba(192,57,43,.10) 12px); }
 .cal-dayhead .cd-off { display:block; font-size:.6rem; font-weight:700; color:#c0392b; letter-spacing:.02em; }
+
+/* #1 — Clase sin alumnos: se atenúa en gris para ubicarla rápido */
+.dc-event.is-empty:not(.is-blacked):not(.is-cancelled) {
+    background: var(--surface-2) !important;
+    color: var(--text-muted, #8a97a6) !important;
+    opacity: .75;
+}
+.dc-ev-empty-tag {
+    position: absolute; top: 2px; right: 2px; z-index: 2;
+    background: #9aa5b1; color: #fff; font-size: .55rem; font-weight: 700;
+    border-radius: 4px; padding: 0 4px;
+}
+
+/* #3 — Fila de asistencia ya registrada: verde suave */
+tr.att-saved > td { background: rgba(132,199,122,.14); }
+[data-theme="dark"] tr.att-saved > td { background: rgba(132,199,122,.10); }

@@ -98,6 +98,7 @@
                                 <form method="POST" action="{{ route('programs.levels.update', $level) }}" class="flex-grow-1">
                                     @csrf @method('PUT')
                                     <div class="d-flex align-items-center gap-2">
+                                        <span class="lvl-dot {{ $level->color ? 'chip-'.$level->color : '' }}" title="Color actual del nivel"></span>
                                         <input type="text" name="name" value="{{ $level->name }}" class="form-control form-control-sm flex-grow-1" required>
                                         <input type="number" name="duration_min" value="{{ $level->duration_min }}" class="form-control form-control-sm mono" style="width:72px" min="5" max="240" required>
                                         <button class="btn btn-sm btn-soft" title="Guardar nombre, duración y color"><i class="fa-solid fa-check"></i></button>
