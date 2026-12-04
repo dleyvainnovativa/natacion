@@ -177,5 +177,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/programas/{program}/niveles', [ProgramController::class, 'storeLevel'])->name('programs.levels.store');
         Route::put('/niveles/{level}', [ProgramController::class, 'updateLevel'])->name('programs.levels.update');
         Route::delete('/niveles/{level}', [ProgramController::class, 'destroyLevel'])->name('programs.levels.destroy');
+
+        // Precios del programa (catálogo de costos).
+        Route::post('/programas/{program}/precios', [ProgramController::class, 'storePrice'])->name('programs.prices.store');
+        Route::put('/precios/{price}', [ProgramController::class, 'updatePrice'])->name('programs.prices.update');
+        Route::delete('/precios/{price}', [ProgramController::class, 'destroyPrice'])->name('programs.prices.destroy');
     });
 });

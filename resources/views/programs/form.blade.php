@@ -88,7 +88,7 @@
         {{-- Niveles (solo al editar) --}}
         @if ($program->exists)
             <div class="col-lg-5">
-                <div class="app-card p-4 h-100">
+                <div class="app-card p-4">
                     <h2 class="h6 mb-1">Niveles</h2>
                     <p class="small text-muted">El nivel define nombre y duración de la clase. El cupo lo pone el programa.</p>
 
@@ -129,6 +129,51 @@
                         </div>
                         <div class="mt-2">
                             @include('programs.partials.tone-swatches', ['current' => old('color')])
+                        </div>
+                    </form>
+                </div>
+
+                {{-- Precios del programa (catálogo de costos) --}}
+                <div class="app-card p-4 mt-3">
+                    <h2 class="h6 mb-1">Precios</h2>
+                    <p class="small text-muted">Costos de referencia del programa (por concepto / días a la semana).</p>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @forelse ($program->prices as $price)
+                            <div class="d-flex align-items-center gap-2">
+                                <form method="POST" action="{{ route('programs.prices.update', $price) }}" class="d-flex align-items-center gap-2 flex-grow-1">
+                                    @csrf @method('PUT')
+                                    <input type="text" name="concept" value="{{ $price->concept }}" class="form-control form-control-sm flex-grow-1" placeholder="Concepto" required>
+                                    <input type="number" name="days_per_week" value="{{ $price->days_per_week }}" class="form-control form-control-sm mono" style="width:60px" min="1" max="7" placeholder="días">
+                                    <div class="input-group input-group-sm" style="width:120px">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" step="0.01" min="0" name="amount" value="{{ $price->amount }}" class="form-control mono" required>
+                                    </div>
+                                    <button class="btn btn-sm btn-soft" title="Guardar"><i class="fa-solid fa-check"></i></button>
+                                </form>
+                                <form method="POST" action="{{ route('programs.prices.destroy', $price) }}"
+                                      onsubmit="return confirm('¿Eliminar este precio?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        @empty
+                            <p class="small text-muted mb-0">Sin precios. Agrega uno abajo.</p>
+                        @endforelse
+                    </div>
+
+                    <hr style="border-color:var(--border)">
+                    <form method="POST" action="{{ route('programs.prices.store', $program) }}">
+                        @csrf
+                        <label class="form-label small">Agregar precio</label>
+                        <div class="d-flex gap-2">
+                            <input type="text" name="concept" class="form-control form-control-sm" placeholder="Concepto (p. ej. 3 días a la semana)" required>
+                            <input type="number" name="days_per_week" class="form-control form-control-sm mono" style="width:60px" min="1" max="7" placeholder="días">
+                            <div class="input-group input-group-sm" style="width:120px">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" min="0" name="amount" class="form-control mono" placeholder="monto" required>
+                            </div>
+                            <button class="btn btn-sm btn-brand"><i class="fa-solid fa-plus"></i></button>
                         </div>
                     </form>
                 </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Program;
 use App\Models\ProgramLevel;
+use App\Models\ProgramPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -53,7 +54,7 @@ class ProgramController extends Controller
     {
         $this->authorize('manage-programs');
 
-        $program->load('levels');
+        $program->load('levels', 'prices');
 
         return view('programs.form', compact('program'));
     }
@@ -123,6 +124,45 @@ class ProgramController extends Controller
         $level->delete();
 
         return back()->with('ok', 'Nivel eliminado.');
+    }
+
+    // --- Precios del programa (catálogo) ---
+
+    private function priceRules(): array
+    {
+        return [
+            'concept'       => ['required', 'string', 'max:120'],
+            'tier_label'    => ['nullable', 'string', 'max:120'],
+            'days_per_week' => ['nullable', 'integer', 'min:1', 'max:7'],
+            'amount'        => ['required', 'numeric', 'min:0'],
+        ];
+    }
+
+    public function storePrice(Request $request, Program $program)
+    {
+        $this->authorize('manage-programs');
+
+        $program->prices()->create($request->validate($this->priceRules()));
+
+        return back()->with('ok', 'Precio agregado.');
+    }
+
+    public function updatePrice(Request $request, ProgramPrice $price)
+    {
+        $this->authorize('manage-programs');
+
+        $price->update($request->validate($this->priceRules()));
+
+        return back()->with('ok', 'Precio actualizado.');
+    }
+
+    public function destroyPrice(ProgramPrice $price)
+    {
+        $this->authorize('manage-programs');
+
+        $price->delete();
+
+        return back()->with('ok', 'Precio eliminado.');
     }
 
     private function validated(Request $request): array
